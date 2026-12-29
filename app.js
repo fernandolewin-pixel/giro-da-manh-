@@ -107,13 +107,49 @@ function cleanAIText(value = "") {
   let text = String(value);
   const finalMarker = text.lastIndexOf("<|channel|>final");
   if (finalMarker >= 0) text = text.slice(finalMarker + 16);
-  text = text.replace(/<\|[^|]*\|>/g, " ");
-  text = text.replace(/\\r\\n|\\n|\\r/g, "\n").replace(/\r\n?/g, "\n");
-  text = text.replace(/^\s*Responder\s*[—:-]?\s*/i, "");
-  text = text.replace(/^\s*`{3}(?:markdown|md|text)?\s*/i, "").replace(/\s*`{3}\s*$/i, "");
-  text = text.split("\n").map(line => line.trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  text = text.replace(/^#{1,4}\s*/gm, "").replace(/\*\*(.*?)\*\*/g, "$1").replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "$1");
-  return text;
+  text = text.replace(/<\\|[^|]*\\|>/g, " ");
+  text = text.replace(/\\\\r\\\\n|\\\\n|\\\\r/g, "\\n").replace(/\\r\\n?/g, "\\n");
+  text = text.replace(/^\\s*Responder\\s*[—:-]?\\s*/i, "");
+  text = text.replace(/^\\s*`{3}(?:markdown|md|text)?\\s*/i, "").replace(/\\s*`{3}\\s*$/i, "");
+  return text.split("\\n").map(line => line.trim()).join("\\n").replace(/\\n{3,}/g, "\\n\\n").trim();
+}
+function renderAIAnswer(container, rawText) {
+  container.replaceChildren();
+  const text = cleanAIText(rawText);
+  const lines = text.split("\\n");
+  let list = null;
+  const addInline = (parent, value) => {
+    const parts = value.split(/(\\*\\*[^*]+\\*\\*)/g);
+    parts.forEach(part => {
+      if (part.startsWith("**") && part.endsWith("**")) {
+        const strong = document.createElement("strong");
+        strong.textContent = part.slice(2, -2);
+        parent.appendChild(strong);
+      } else if (part) parent.appendChild(document.createTextNode(part));
+    });
+  };
+  lines.forEach(line => {
+    const value = line.trim();
+    if (!value) { list = null; return; }
+    const heading = value.match(/^#{1,3}\\s+(.+)$/);
+    const bullet = value.match(/^(?:[-*•])\\s+(.+)$/);
+    if (heading) {
+      list = null;
+      const h = document.createElement("h3");
+      addInline(h, heading[1].replace(/\\*\\*/g, ""));
+      container.appendChild(h);
+    } else if (bullet) {
+      if (!list) { list = document.createElement("ul"); container.appendChild(list); }
+      const li = document.createElement("li");
+      addInline(li, bullet[1]);
+      list.appendChild(li);
+    } else {
+      list = null;
+      const p = document.createElement("p");
+      addInline(p, value);
+      container.appendChild(p);
+    }
+  });
 }
 async function askGiroAI({ mode, question, reference = "", source = "", topic = "", statusId, answerId, submitButton }) {
   const statusEl = document.getElementById(statusId);
@@ -135,7 +171,7 @@ async function askGiroAI({ mode, question, reference = "", source = "", topic = 
     if (!response.ok) throw new Error(data.error || "Não foi possível consultar a IA.");
     const answer = document.createElement("div");
     answer.className = "ai-answer-text";
-    answer.textContent = cleanAIText(data.answer);
+    renderAIAnswer(answer, data.answer);
     answerEl.appendChild(answer);
     if (data.sources?.length) {
       const heading = document.createElement("h4");
