@@ -6,6 +6,16 @@ const newsArea = document.getElementById("news-area");
 const sourceSelect = document.getElementById("source-select");
 const sourceNews = document.getElementById("source-news");
 let latestSourceItems = [];
+const sourceChecks = [...document.querySelectorAll('input[name="home-source"]')];
+const selectedSources = () => sourceChecks.filter(input => input.checked).map(input => input.value);
+function updateSourceSelection() {
+  const count = selectedSources().length;
+  document.getElementById("source-selection-count").textContent = count + (count === 1 ? " fonte selecionada" : " fontes selecionadas");
+}
+sourceChecks.forEach(input => input.addEventListener("change", updateSourceSelection));
+document.getElementById("select-all-sources").addEventListener("click", () => { sourceChecks.forEach(input => input.checked = true); updateSourceSelection(); });
+document.getElementById("clear-sources").addEventListener("click", () => { sourceChecks.forEach(input => input.checked = false); updateSourceSelection(); });
+updateSourceSelection();
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -15,7 +25,8 @@ function formatDate(value) {
 }
 function renderSourceNews() {
   const selectedSource = sourceSelect.value;
-  const list = (selectedSource === "all" ? latestSourceItems : latestSourceItems.filter(item => item.source === selectedSource))
+  const allowed = selectedSources();
+  const list = (selectedSource === "all" ? latestSourceItems : latestSourceItems.filter(item => item.source === selectedSource)).filter(item => allowed.includes(item.source))
     .slice().sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt));
   if (!latestSourceItems.length) {
     sourceNews.innerHTML = '<p class="source-placeholder">Execute o Giro para carregar as publicações disponíveis de cada veículo.</p>';
@@ -84,6 +95,8 @@ function renderNews(items) {
   }).join("");
 }
 button.addEventListener("click", async () => {
+  const allowedSources = selectedSources();
+  if (!allowedSources.length) { status.textContent = "Selecione pelo menos uma fonte antes de executar o Giro."; return; }
   button.disabled = true;
   button.innerHTML = '<span class="button-icon">↻</span> Buscando notícias...';
   status.textContent = "Consultando os feeds jornalísticos e filtrando as últimas 24 horas.";
@@ -91,11 +104,13 @@ button.addEventListener("click", async () => {
     const response = await fetch("/api/giro");
     if (!response.ok) throw new Error("Não foi possível consultar os feeds.");
     const data = await response.json();
-    renderNews(data.items || []);
-    latestSourceItems = data.sourceItems || data.items || [];
+    const allowed = selectedSources();
+    const filteredItems = (data.items || []).filter(item => allowed.includes(item.source));
+    renderNews(filteredItems);
+    latestSourceItems = (data.sourceItems || data.items || []).filter(item => allowed.includes(item.source));
     renderSourceNews();
     const time = new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(data.generatedAt));
-    status.textContent = (data.items?.length || 0) + " notícias selecionadas às " + time + ". " + (data.failedFeeds ? data.failedFeeds + " feed(s) não responderam." : "Todos os feeds consultados responderam.");
+    status.textContent = (filteredItems.length || 0) + " notícias selecionadas de " + allowed.length + " fonte(s) às " + time + ". " + (data.failedFeeds ? data.failedFeeds + " feed(s) não responderam." : "Todos os feeds consultados responderam.");
   } catch (error) {
     status.textContent = "Não foi possível buscar as notícias agora. " + error.message + " Tente novamente.";
   } finally {
