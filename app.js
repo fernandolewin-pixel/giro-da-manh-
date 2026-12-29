@@ -3,6 +3,9 @@ document.getElementById("today-label").textContent = today.charAt(0).toUpperCase
 const button = document.getElementById("run-button");
 const status = document.getElementById("status-message");
 const newsArea = document.getElementById("news-area");
+const sourceSelect = document.getElementById("source-select");
+const sourceNews = document.getElementById("source-news");
+let latestSourceItems = [];
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -10,6 +13,14 @@ function escapeHtml(value = "") {
 function formatDate(value) {
   return new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
 }
+function renderSourceNews() {
+  const selectedSource = sourceSelect.value;
+  const list = selectedSource === "all" ? latestSourceItems : latestSourceItems.filter(item => item.source === selectedSource);
+  if (!latestSourceItems.length) { sourceNews.innerHTML = '<p class="source-placeholder">Execute o Giro para carregar as publicações disponíveis de cada veículo.</p>'; return; }
+  if (!list.length) { sourceNews.innerHTML = '<p class="source-placeholder">Nenhuma publicação recente disponível para este veículo nesta busca.</p>'; return; }
+  sourceNews.innerHTML = list.slice(0,30).map(item => `<article class="source-item"><div class="news-meta"><span class="category">${escapeHtml(item.category)}</span><span>${escapeHtml(item.source)}</span><span>${formatDate(item.publishedAt)}</span></div><h3>${escapeHtml(item.title)}</h3><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Abrir publicação ↗</a></article>`).join("");
+}
+sourceSelect.addEventListener("change", renderSourceNews);
 function renderNews(items) {
   const sections = [
     { name: "Política", subtitle: "Governo, Congresso e decisões públicas", keys: ["Política"] },
@@ -38,6 +49,8 @@ button.addEventListener("click", async () => {
     if (!response.ok) throw new Error("Não foi possível consultar os feeds.");
     const data = await response.json();
     renderNews(data.items || []);
+    latestSourceItems = data.sourceItems || data.items || [];
+    renderSourceNews();
     const time = new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(data.generatedAt));
     status.textContent = (data.items?.length || 0) + " notícias selecionadas às " + time + ". " + (data.failedFeeds ? data.failedFeeds + " feed(s) não responderam." : "Todos os feeds consultados responderam.");
   } catch (error) {
