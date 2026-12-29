@@ -57,3 +57,21 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
  .primary-button{font-size:13px;line-height:1.35;padding:14px 12px}
  .run-hint{font-size:11px}
 }
+
+/* Capa: hierarquia mais limpa e espaçamento generoso */
+.intro-copy{max-width:610px;margin:22px 0 18px;line-height:1.75}
+.intro-topics{display:flex;flex-wrap:wrap;align-items:center;column-gap:13px;row-gap:10px;margin:0 0 30px;color:#91a4bc}
+.intro-topics strong{font:800 12px Manrope,sans-serif;letter-spacing:1.15px;color:#dce6f2}
+.intro-topics span{font-size:12px;color:var(--accent)}
+.action-row{gap:16px;margin-top:0}
+.primary-button{min-width:255px;padding:16px 23px;font-size:14px}
+.run-hint{margin:12px 0 0;color:#aab9cc;font-size:12px;line-height:1.5}
+.status-message{margin-top:10px;line-height:1.5}
+@media(max-width:600px){
+ .intro-copy{margin:18px 0 16px;line-height:1.65}
+ .intro-topics{column-gap:9px;row-gap:9px;margin-bottom:25px}
+ .intro-topics strong{font-size:10px;letter-spacing:.8px}
+ .intro-topics span{font-size:10px}
+ .primary-button{width:100%;min-width:0;min-height:52px;padding:14px 16px;font-size:14px}
+ .run-hint{margin-top:10px;font-size:11px}
+}
