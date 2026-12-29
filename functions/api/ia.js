@@ -69,3 +69,4 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: "Não foi possível responder agora. " + (error?.message || "Tente novamente.") }, { status: 500 });
   }
 }
+// Ativar vínculo da inteligência artificial
