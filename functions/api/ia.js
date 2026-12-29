@@ -56,7 +56,8 @@ async function searchNews(query) {
 }
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.AI || typeof env.AI.run !== "function") {
+    const ai = env.AI || env.IA;
+    if (!ai || typeof ai.run !== "function") {
       return Response.json({ error: "A conexão com a IA ainda não foi ativada no Cloudflare. Falta configurar o vínculo de IA chamado AI." }, { status: 503 });
     }
     const body = await request.json();
@@ -86,7 +87,7 @@ export async function onRequestPost({ request, env }) {
       (mode === "news" ? "\\nREFERÊNCIA INFORMADA: " + (reference || "Não informada") + "\\nVEÍCULO INFORMADO: " + (source || "Não informado") + "\\nRESULTADOS DE BUSCA (trechos, não artigos integrais):\\n" + sourcesText + "\\nAVISO: " + searchWarning : "") +
       "\\n\\nPERGUNTA DO USUÁRIO: " + question +
       "\\n\\nFORMATO OBRIGATÓRIO: Markdown válido. Comece com um único título usando #. Use ## para cada seção. Use **negrito** para destacar as informações centrais. Nunca escreva ### ou ** como caracteres soltos; use-os somente como formatação. Não repita títulos ou trechos. Entregue apenas a resposta final.";
-    const result = await env.AI.run(MODEL, {
+    const result = await ai.run(MODEL, {
       messages: [
         { role: "system", content: system + " Responda apenas com o conteúdo final destinado ao leitor." },
         { role: "user", content: prompt }
