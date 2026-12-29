@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="GIRO DA MANHÃ — notícias essenciais de política, economia e mundo.">
+  <title>GIRO DA MANHÃ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="GIRO DA MANHÃ início">
+      <span class="brand-mark">G</span>
+      <span>GIRO <b>DA MANHÃ</b></span>
+    </a>
+    <span class="edition-tag"><span class="live-dot"></span> PAINEL DE NOTÍCIAS</span>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow">INFORMAÇÃO PARA COMEÇAR O DIA</p>
+      <h1>O que importa.<br><span>Sem perder tempo.</span></h1>
+      <p class="intro-copy">Uma seleção criteriosa das notícias mais relevantes de política, economia, negócios e mundo.</p>
+      <div class="action-row">
+        <button id="run-button" class="primary-button" type="button">
+          <span class="button-icon">↻</span> Executar Giro da Manhã
+        </button>
+        <span class="date-label" id="today-label"></span>
+      </div>
+      <p id="status-message" class="status-message" role="status">O painel está pronto. A conexão com as fontes será configurada na próxima etapa.</p>
+    </section>
+
+    <section class="edition-header">
+      <div>
+        <p class="eyebrow">SUA EDIÇÃO</p>
+        <h2>Manchetes do dia</h2>
+      </div>
+      <span class="edition-count">5 A 7 NOTÍCIAS</span>
+    </section>
+
+    <section class="empty-state" id="news-area">
+      <div class="empty-icon">✳</div>
+      <h3>Seu giro começa aqui.</h3>
+      <p>Quando a busca de notícias estiver conectada, as matérias selecionadas aparecerão aqui, com resumo, veículo e link direto para leitura.</p>
+      <div class="topics">
+        <span>POLÍTICA</span><span>ECONOMIA</span><span>MUNDO</span><span>MAIS ASSUNTOS</span>
+      </div>
+    </section>
+
+    <section class="editorial-note">
+      <span class="note-icon">◎</span>
+      <div><b>Critério editorial</b><p>Prioridade para Estadão, O Globo e Valor Econômico em economia e negócios; pluralidade de fontes, checagem e contexto nas demais editorias.</p></div>
+    </section>
+  </main>
+
+  <footer><span>GIRO DA MANHÃ</span><span>Informação, contexto e pluralidade.</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
