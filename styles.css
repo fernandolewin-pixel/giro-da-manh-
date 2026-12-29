@@ -75,3 +75,30 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
  .primary-button{width:100%;min-width:0;min-height:52px;padding:14px 16px;font-size:14px}
  .run-hint{margin-top:10px;font-size:11px}
 }
+
+
+.radar-section{margin:58px 0;padding:28px 0 8px;border-top:1px solid var(--line);scroll-margin-top:88px}
+.radar-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+.radar-heading h2{font:700 25px Manrope;margin:0 0 8px}
+.radar-heading p:not(.eyebrow){font-size:13px;line-height:1.6;color:var(--muted);margin:0;max-width:600px}
+.radar-symbol{font-size:38px;color:var(--accent)}
+.radar-form{padding:22px;background:linear-gradient(145deg,rgba(22,36,56,.9),rgba(15,25,41,.85));border:1px solid var(--line);border-radius:13px}
+.radar-form label{display:block;font-size:12px;font-weight:700;color:#dce6f2;margin-bottom:10px}
+.radar-search-row{display:flex;gap:10px}
+.radar-search-row input{flex:1;min-width:0;background:#0d1726;color:var(--text);border:1px solid #3a4d66;border-radius:8px;padding:14px;font:14px "DM Sans"}
+.radar-search-row input::placeholder{color:#778ba4}
+.radar-search-row .primary-button{min-width:190px}
+.radar-hint,.radar-status{font-size:11px;line-height:1.6;color:var(--muted)}
+.radar-hint{margin:12px 0 0}
+.radar-status{margin:16px 2px}
+.radar-results{display:grid;gap:25px}
+.radar-period>header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.radar-period>header h3{font:700 18px Manrope;margin:0;text-transform:capitalize}
+.radar-period>header span{font-size:9px;letter-spacing:1px;color:var(--muted)}
+.radar-card{padding:19px 21px;margin-bottom:10px;background:rgba(17,28,45,.72);border:1px solid var(--line);border-radius:11px}
+.radar-card h3{font:700 16px/1.45 Manrope;margin:11px 0 8px}
+.radar-card p{font-size:13px;line-height:1.65;color:#b5c2d3;margin:0 0 13px}
+.radar-card a{font-size:12px;font-weight:700;color:var(--blue);text-decoration:none}
+.radar-card a:hover{text-decoration:underline}
+.radar-button:disabled,.radar-search-row button:disabled{opacity:.65;cursor:wait}
+@media(max-width:600px){.radar-section{margin:42px 0}.radar-heading h2{font-size:22px}.radar-form{padding:17px}.radar-search-row{flex-direction:column}.radar-search-row .primary-button{width:100%;min-width:0}.radar-card{padding:17px}.radar-card h3{font-size:15px}}
