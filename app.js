@@ -128,6 +128,7 @@ function renderAIAnswer(container, rawText) {
       } else if (part) parent.appendChild(document.createTextNode(part));
     });
   };
+  let firstHeading = true;
   lines.forEach(line => {
     const value = line.trim();
     if (!value) { list = null; return; }
@@ -135,8 +136,9 @@ function renderAIAnswer(container, rawText) {
     const bullet = value.match(/^(?:[-*•])\s+(.+)$/);
     if (heading) {
       list = null;
-      const h = document.createElement("h3");
-      addInline(h, heading[1].replace(/\*\*/g, ""));
+      const h = document.createElement(firstHeading ? "h2" : "h3");
+      firstHeading = false;
+      addInline(h, heading[1]);
       container.appendChild(h);
     } else if (bullet) {
       if (!list) { list = document.createElement("ul"); container.appendChild(list); }
