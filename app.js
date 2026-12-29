@@ -107,19 +107,19 @@ function cleanAIText(value = "") {
   let text = String(value);
   const finalMarker = text.lastIndexOf("<|channel|>final");
   if (finalMarker >= 0) text = text.slice(finalMarker + 16);
-  text = text.replace(/<\\|[^|]*\\|>/g, " ");
-  text = text.replace(/\\\\r\\\\n|\\\\n|\\\\r/g, "\\n").replace(/\\r\\n?/g, "\\n");
-  text = text.replace(/^\\s*Responder\\s*[—:-]?\\s*/i, "");
-  text = text.replace(/^\\s*`{3}(?:markdown|md|text)?\\s*/i, "").replace(/\\s*`{3}\\s*$/i, "");
-  return text.split("\\n").map(line => line.trim()).join("\\n").replace(/\\n{3,}/g, "\\n\\n").trim();
+  text = text.replace(/<\|[^|]*\|>/g, " ");
+  text = text.replace(/\\r\\n|\\n|\\r/g, "\n").replace(/\r\n?/g, "\n");
+  text = text.replace(/^\s*Responder\s*[—:-]?\s*/i, "");
+  text = text.replace(/^\s*[\x60]{3}(?:markdown|md|text)?\s*/i, "").replace(/\s*[\x60]{3}\s*$/i, "");
+  return text.split("\n").map(line => line.trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 function renderAIAnswer(container, rawText) {
   container.replaceChildren();
   const text = cleanAIText(rawText);
-  const lines = text.split("\\n");
+  const lines = text.split("\n");
   let list = null;
   const addInline = (parent, value) => {
-    const parts = value.split(/(\\*\\*[^*]+\\*\\*)/g);
+    const parts = value.split(/(\*\*[^*]+\*\*)/g);
     parts.forEach(part => {
       if (part.startsWith("**") && part.endsWith("**")) {
         const strong = document.createElement("strong");
@@ -131,12 +131,12 @@ function renderAIAnswer(container, rawText) {
   lines.forEach(line => {
     const value = line.trim();
     if (!value) { list = null; return; }
-    const heading = value.match(/^#{1,3}\\s+(.+)$/);
-    const bullet = value.match(/^(?:[-*•])\\s+(.+)$/);
+    const heading = value.match(/^#{1,3}\s+(.+)$/);
+    const bullet = value.match(/^(?:[-*•])\s+(.+)$/);
     if (heading) {
       list = null;
       const h = document.createElement("h3");
-      addInline(h, heading[1].replace(/\\*\\*/g, ""));
+      addInline(h, heading[1].replace(/\*\*/g, ""));
       container.appendChild(h);
     } else if (bullet) {
       if (!list) { list = document.createElement("ul"); container.appendChild(list); }
