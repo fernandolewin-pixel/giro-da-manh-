@@ -60,34 +60,37 @@ export async function onRequestGet({ request }) {
   const query = (url.searchParams.get("q") || "").trim();
   if (query.length < 2) return Response.json({ error: "Digite pelo menos dois caracteres." }, { status: 400 });
   if (query.length > 100) return Response.json({ error: "A pesquisa é muito longa." }, { status: 400 });
-  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const stopwords = new Set(["a","o","as","os","de","do","da","dos","das","em","no","na","nos","nas","por","para","com","e","ou","um","uma","uns","umas","ao","aos","à","às","sobre","entre"]);
+  const terms = normalize(query).split(/[^a-z0-9]+/).filter(term => term && !stopwords.has(term));
+  if (!terms.length) return Response.json({ error: "Digite um assunto mais específico." }, { status: 400 });
   // Além dos feeds editoriais fixos, pesquisa o assunto em agregadores amplos.
-  // Isso permite encontrar esporte, cultura, ciência, tecnologia, cidades e temas inesperados.
+  // O filtro abaixo exige todos os termos relevantes, em vez de aceitar qualquer palavra isolada.
   const dynamicFeeds = [
-    { name: "Google Notícias", category: "Busca geral", url: "https://news.google.com/rss/search?q=" + encodeURIComponent(query) + "&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
-    { name: "Google News (internacional)", category: "Internacional", url: "https://news.google.com/rss/search?q=" + encodeURIComponent(query) + "&hl=en-US&gl=US&ceid=US:en" },
-    { name: "Bing Notícias", category: "Busca geral", url: "https://www.bing.com/news/search?q=" + encodeURIComponent(query) + "&format=rss&setlang=pt-br" }
+    { name: "Google Notícias", category: "Busca geral", url: "https://news.google.com/rss/search?q=" + encodeURIComponent(terms.length > 1 ? '"' + query + '"' : query) + "&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
+    { name: "Google News (internacional)", category: "Internacional", url: "https://news.google.com/rss/search?q=" + encodeURIComponent(terms.length > 1 ? '"' + query + '"' : query) + "&hl=en-US&gl=US&ceid=US:en" },
+    { name: "Bing Notícias", category: "Busca geral", url: "https://www.bing.com/news/search?q=" + encodeURIComponent(terms.length > 1 ? '"' + query + '"' : query) + "&format=rss&setlang=pt-br" }
   ];
   const searchFeeds = [...FEEDS, ...dynamicFeeds];
   const results = await Promise.allSettled(searchFeeds.map(async feed => {
-    const response = await fetch(feed.url, { signal: AbortSignal.timeout(11000), headers: { "User-Agent": "Mozilla/5.0 (compatible; GiroDaManha/1.0; RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
+    const response = await fetch(feed.url, { signal: AbortSignal.timeout(11000), headers: { "User-Agent": "Mozilla/5.0 (compatible; Observatorio360/1.0; RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
     if (!response.ok) throw new Error(feed.name + " respondeu " + response.status);
     return parse(decodeBytes(await response.arrayBuffer(), response.headers.get("content-type") || ""), feed);
   }));
   const all = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
+  const tokenize = value => normalize(value).split(/[^a-z0-9]+/).filter(Boolean);
   const matches = all.map(item => {
-    const title = normalize(item.title), body = normalize(item.description);
-    const titleHits = terms.filter(term => title.includes(term)).length;
-    const bodyHits = terms.filter(term => body.includes(term)).length;
-    return { ...item, relevance: titleHits * 3 + bodyHits };
-  }).filter(item => item.relevance > 0)
+    const titleWords = new Set(tokenize(item.title));
+    const bodyWords = new Set(tokenize(item.description));
+    const allInTitle = terms.every(term => titleWords.has(term));
+    const allInArticle = terms.every(term => titleWords.has(term) || bodyWords.has(term));
+    const titleHits = terms.filter(term => titleWords.has(term)).length;
+    const bodyHits = terms.filter(term => bodyWords.has(term)).length;
+    const relevance = (allInTitle ? 100 : 0) + titleHits * 10 + bodyHits;
+    return { ...item, relevance, allInTitle, allInArticle };
+  }).filter(item => item.allInArticle)
     .sort((a,b) => {
-      // Recência é o critério principal; correspondência no título desempata.
-      const ageA = Date.now() - new Date(a.publishedAt).getTime();
-      const ageB = Date.now() - new Date(b.publishedAt).getTime();
-      const freshA = ageA <= 7 * 86400000 ? 1 : 0;
-      const freshB = ageB <= 7 * 86400000 ? 1 : 0;
-      return freshB - freshA || new Date(b.publishedAt) - new Date(a.publishedAt) || b.relevance - a.relevance;
+      // Primeiro a pertinência temática; depois, a data de publicação.
+      return b.relevance - a.relevance || new Date(b.publishedAt) - new Date(a.publishedAt);
     });
   const unique = [];
   const seen = new Set();
