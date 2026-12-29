@@ -100,7 +100,7 @@ button.addEventListener("click", async () => {
     status.textContent = "Não foi possível buscar as notícias agora. " + error.message + " Tente novamente.";
   } finally {
     button.disabled = false;
-    button.innerHTML = '<span class="button-icon">↻</span> TOQUE AQUI PARA EXECUTAR O GIRO';
+    button.innerHTML = '<span class="button-icon">↻</span> EXECUTAR O GIRO DA MANHÃ';
   }
 });
 function pendingAI(id) {
