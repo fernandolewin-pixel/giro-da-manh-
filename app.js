@@ -103,6 +103,18 @@ button.addEventListener("click", async () => {
     button.innerHTML = '<span class="button-icon">↻</span> EXECUTAR O GIRO DA MANHÃ';
   }
 });
+function cleanAIText(value = "") {
+  let text = String(value);
+  const finalMarker = text.lastIndexOf("<|channel|>final");
+  if (finalMarker >= 0) text = text.slice(finalMarker + 18);
+  text = text.replace(/<\\|[^|]*\\|>/g, " ");
+  text = text.replace(/\\\\r\\\\n|\\\\n|\\\\r/g, "\n").replace(/\\r\\n?/g, "\n");
+  text = text.replace(/^\\s*Responder\\s*[—:-]?\\s*/i, "");
+  text = text.replace(/^\\s*`{3}(?:markdown|md|text)?\\s*/i, "").replace(/\\s*`{3}\\s*$/i, "");
+  text = text.split("\n").map(line => line.trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  text = text.replace(/^#{1,4}\\s*/gm, "").replace(/\\*\\*(.*?)\\*\\*/g, "$1").replace(/(?<!\\*)\\*([^*]+)\\*(?!\\*)/g, "$1");
+  return text;
+}
 async function askGiroAI({ mode, question, reference = "", source = "", topic = "", statusId, answerId, submitButton }) {
   const statusEl = document.getElementById(statusId);
   const answerEl = document.getElementById(answerId);
@@ -123,7 +135,7 @@ async function askGiroAI({ mode, question, reference = "", source = "", topic = 
     if (!response.ok) throw new Error(data.error || "Não foi possível consultar a IA.");
     const answer = document.createElement("div");
     answer.className = "ai-answer-text";
-    answer.textContent = data.answer;
+    answer.textContent = cleanAIText(data.answer);
     answerEl.appendChild(answer);
     if (data.sources?.length) {
       const heading = document.createElement("h4");
