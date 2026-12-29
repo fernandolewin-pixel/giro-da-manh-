@@ -44,3 +44,16 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
 .source-category .section-heading{margin:0;padding-bottom:11px}
 .source-item h3{line-height:1.45}
 .source-item p{color:#b5c2d3;font-size:13px;line-height:1.6;margin:8px 0 12px}
+
+.intro-copy b{color:var(--text);font-weight:800}
+.intro-keywords{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0 27px}
+.intro-keywords span{font:800 12px Manrope,sans-serif;letter-spacing:1.2px;color:var(--accent);border:1px solid rgba(244,189,85,.38);background:rgba(244,189,85,.08);border-radius:7px;padding:10px 13px}
+.primary-button{font-weight:800;letter-spacing:.25px;box-shadow:0 7px 22px rgba(244,189,85,.16)}
+.primary-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.run-hint{font-size:12px;color:#c1cee0;margin:12px 0 0}
+@media(max-width:600px){
+ .intro-keywords{gap:7px;margin:20px 0 23px}
+ .intro-keywords span{font-size:11px;padding:9px 10px}
+ .primary-button{font-size:13px;line-height:1.35;padding:14px 12px}
+ .run-hint{font-size:11px}
+}
