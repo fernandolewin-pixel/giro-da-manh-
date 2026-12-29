@@ -3,9 +3,6 @@ document.getElementById("today-label").textContent = today.charAt(0).toUpperCase
 const button = document.getElementById("run-button");
 const status = document.getElementById("status-message");
 const newsArea = document.getElementById("news-area");
-const sourceSelect = document.getElementById("source-select");
-const sourceNews = document.getElementById("source-news");
-let latestSourceItems = [];
 const sourceChecks = [...document.querySelectorAll('input[name="home-source"]')];
 const selectedSources = () => sourceChecks.filter(input => input.checked).map(input => input.value);
 function updateSourceSelection() {
@@ -23,37 +20,6 @@ function escapeHtml(value = "") {
 function formatDate(value) {
   return new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
 }
-function renderSourceNews() {
-  const selectedSource = sourceSelect.value;
-  const allowed = selectedSources();
-  const list = (selectedSource === "all" ? latestSourceItems : latestSourceItems.filter(item => item.source === selectedSource)).filter(item => allowed.includes(item.source))
-    .slice().sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt));
-  if (!latestSourceItems.length) {
-    sourceNews.innerHTML = '<p class="source-placeholder">Execute o Giro para carregar as publicações disponíveis de cada veículo.</p>';
-    return;
-  }
-  if (!list.length) {
-    sourceNews.innerHTML = '<p class="source-placeholder">Nenhuma publicação recente disponível para este veículo nesta busca.</p>';
-    return;
-  }
-  const order = ["Política","Economia","Mundo","Esportes","Cotidiano","Sociedade","Tecnologia","Ciência","Cultura","Educação","Outros"];
-  const groups = new Map();
-  list.forEach(item => {
-    const category = item.category || "Outros";
-    if (!groups.has(category)) groups.set(category, []);
-    groups.get(category).push(item);
-  });
-  const categories = [...groups.keys()].sort((a,b) => {
-    const ai = order.indexOf(a), bi = order.indexOf(b);
-    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b,"pt-BR");
-  });
-  sourceNews.innerHTML = categories.map(category => {
-    const items = groups.get(category);
-    return '<section class="source-category"><header class="section-heading"><div><span class="section-kicker">EDITORIA</span><h3>' + escapeHtml(category) + '</h3></div><span class="section-total">' + items.length + (items.length === 1 ? ' NOTÍCIA' : ' NOTÍCIAS') + '</span></header><div class="source-category-list">' + items.map(item => '<article class="source-item"><div class="news-meta"><span class="category">' + escapeHtml(category) + '</span><span>' + escapeHtml(item.source) + '</span><span>' + formatDate(item.publishedAt) + '</span></div><h3>' + escapeHtml(item.title) + '</h3>' + (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : '') + '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer">Abrir publicação ↗</a></article>').join("") + '</div></section>';
-  }).join("");
-}
-sourceSelect.addEventListener("change", renderSourceNews);
-
 function renderPrincipal(items) {
   const words = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").split(/[^a-z0-9]+/).filter(w => w.length > 4 && !["sobre","ainda","depois","durante","contra","governo","brasil","nesta","neste","entre","apenas","segundo","apos","antes"].includes(w));
   let winner = null, scoreBest = 0;
@@ -107,8 +73,6 @@ button.addEventListener("click", async () => {
     const allowed = selectedSources();
     const filteredItems = (data.items || []).filter(item => allowed.includes(item.source));
     renderNews(filteredItems);
-    latestSourceItems = (data.sourceItems || data.items || []).filter(item => allowed.includes(item.source));
-    renderSourceNews();
     const time = new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(data.generatedAt));
     status.textContent = (filteredItems.length || 0) + " notícias selecionadas de " + allowed.length + " fonte(s) às " + time + ". " + (data.failedFeeds ? data.failedFeeds + " feed(s) não responderam." : "Todos os feeds consultados responderam.");
   } catch (error) {
