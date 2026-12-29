@@ -30,8 +30,8 @@ async function searchNews(query) {
 }
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.AI || typeof env.AI.run !== "function") {
-      return Response.json({ error: "A conexão com a IA ainda não foi ativada no Cloudflare. Falta configurar o vínculo Workers AI chamado AI." }, { status: 503 });
+    if (!env.IA || typeof env.IA.run !== "function") {
+      return Response.json({ error: "A conexão com a IA ainda não foi ativada no Cloudflare. Falta configurar o vínculo de IA chamado IA." }, { status: 503 });
     }
     const body = await request.json();
     const mode = body.mode === "news" ? "news" : body.mode === "knowledge" ? "knowledge" : "";
@@ -59,7 +59,7 @@ export async function onRequestPost({ request, env }) {
       (mode === "news" ? "\nREFERÊNCIA INFORMADA: " + (reference || "Não informada") + "\nVEÍCULO INFORMADO: " + (source || "Não informado") + "\nRESULTADOS DE BUSCA (trechos não verificados integralmente):\n" + sourcesText + "\nAVISO: " + searchWarning : "") +
       "\n\nPERGUNTA DO USUÁRIO:\n" + question +
       "\n\nResponda com título curto, explicação bem estruturada e conclusão. Seja completo sem ser prolixo.";
-    const result = await env.AI.run(MODEL, { prompt, max_tokens: 900, temperature: 0.3 });
+    const result = await env.IA.run(MODEL, { prompt, max_tokens: 900, temperature: 0.3 });
     const answer = typeof result === "string" ? result : result?.response || result?.output || "";
     if (!answer) throw new Error("A IA não retornou uma resposta.");
     return Response.json({ answer, sources: articles.map(({ title, link, date }) => ({ title, link, date })), warning: searchWarning, model: MODEL }, {
