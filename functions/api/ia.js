@@ -85,17 +85,27 @@ export async function onRequestPost({ request, env }) {
       (mode === "news" ? "\nREFERÊNCIA INFORMADA: " + (reference || "Não informada") + "\nVEÍCULO INFORMADO: " + (source || "Não informado") + "\nRESULTADOS DE BUSCA (trechos não verificados integralmente):\n" + sourcesText + "\nAVISO: " + searchWarning : "") +
       "\n\nPERGUNTA DO USUÁRIO:\n" + question +
       "\n\nFORMATO OBRIGATÓRIO: entregue somente a resposta final destinada ao leitor. Não mostre raciocínio interno, instruções, nomes de canais, tokens especiais ou cercas de código. Não repita a pergunta nem o título. Use um título único, subtítulos claros em texto simples e parágrafos completos. Não repita ideias ou frases. Para conhecimento, seja aprofundado e didático; para notícias, seja objetivo e baseado nas fontes disponíveis.";
-    const result = await env.AI.run(MODEL, { prompt, max_completion_tokens: 1800, temperature: 0.25, frequency_penalty: 0.25, skip_special_tokens: true, chat_template_kwargs: { enable_thinking: false, clear_thinking: true } });
+    const result = await env.AI.run(MODEL, {
+      messages: [
+        { role: "system", content: system + "\\n\\nEntregue apenas o texto final, sem raciocínio interno, sem tokens especiais e sem repetir títulos ou parágrafos." },
+        { role: "user", content: "Assunto: " + topic + "\\n\\n" + (mode === "news" ? "Referência: " + (reference || "Não informada") + "\\nVeículo: " + (source || "Não informado") + "\\nResultados de busca:\\n" + sourcesText + "\\nAviso: " + searchWarning + "\\n\\n" : "") + "Pergunta: " + question }
+      ],
+      max_completion_tokens: 2200,
+      temperature: 0.25,
+      frequency_penalty: 0.2,
+      chat_template_kwargs: { enable_thinking: false, clear_thinking: true }
+    });
     const answer = typeof result === "string" ? result :
-      result?.response ||
-      result?.output ||
-      result?.choices?.[0]?.text ||
       result?.choices?.[0]?.message?.content ||
-      result?.result?.response ||
+      result?.choices?.[0]?.text ||
+      result?.response ||
+      result?.output_text ||
+      result?.output ||
       result?.result?.choices?.[0]?.message?.content ||
+      result?.result?.response ||
       "";
     const cleanAnswer = cleanGeneratedText(answer);
-    if (!cleanAnswer || cleanAnswer.length < 80) throw new Error("A IA retornou uma resposta incompleta. Tente novamente.");
+    if (!cleanAnswer || cleanAnswer.length < 30) throw new Error("A IA não retornou texto suficiente. Tente novamente em alguns instantes.");
     return Response.json({ answer: cleanAnswer, sources: articles.map(({ title, link, date }) => ({ title, link, date })), warning: searchWarning, model: MODEL }, {
       headers: { "Cache-Control": "no-store" }
     });
