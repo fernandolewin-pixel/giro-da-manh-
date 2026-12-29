@@ -108,3 +108,45 @@ function pendingAI(id) {
 }
 document.getElementById("news-question-form").addEventListener("submit", event => { event.preventDefault(); pendingAI("news-ai-status"); });
 document.getElementById("knowledge-form").addEventListener("submit", event => { event.preventDefault(); pendingAI("knowledge-ai-status"); });
+
+
+const radarForm = document.getElementById("radar-form");
+const radarInput = document.getElementById("radar-query");
+const radarButton = document.getElementById("radar-button");
+const radarStatus = document.getElementById("radar-status");
+const radarResults = document.getElementById("radar-results");
+radarForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const query = radarInput.value.trim();
+  if (query.length < 2) return;
+  radarButton.disabled = true;
+  radarButton.textContent = "PESQUISANDO...";
+  radarStatus.textContent = "Consultando diferentes veículos jornalísticos. Isso pode levar alguns segundos.";
+  radarResults.innerHTML = "";
+  try {
+    const response = await fetch("/api/busca?q=" + encodeURIComponent(query));
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível realizar a pesquisa.");
+    if (!data.items.length) {
+      radarStatus.textContent = 'Não encontramos matérias sobre "' + query + '" nos feeds consultados. Tente outro termo ou uma expressão mais específica.';
+      return;
+    }
+    radarStatus.textContent = data.items.length + ' publicações encontradas sobre "' + query + '". Resultados mais recentes e relevantes aparecem primeiro.' + (data.failedFeeds ? " " + data.failedFeeds + " feed(s) não responderam." : "");
+    const groups = new Map();
+    data.items.forEach(item => {
+      const date = new Date(item.publishedAt);
+      const label = new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(date);
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(item);
+    });
+    radarResults.innerHTML = [...groups.entries()].map(([period,items]) =>
+      '<section class="radar-period"><header><h3>' + escapeHtml(period) + '</h3><span>' + items.length + (items.length === 1 ? ' MATÉRIA' : ' MATÉRIAS') + '</span></header>' +
+      items.map(item => '<article class="radar-card"><div class="news-meta"><span class="category">' + escapeHtml(item.category) + '</span><span>' + escapeHtml(item.source) + '</span><span>' + formatDate(item.publishedAt) + '</span></div><h3>' + escapeHtml(item.title) + '</h3>' + (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : '') + '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer">Ler no veículo original ↗</a></article>').join("") + '</section>'
+    ).join("");
+  } catch (error) {
+    radarStatus.textContent = error.message + " Tente novamente em instantes.";
+  } finally {
+    radarButton.disabled = false;
+    radarButton.innerHTML = 'PESQUISAR NOTÍCIAS <span>→</span>';
+  }
+});
