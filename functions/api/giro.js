@@ -91,7 +91,7 @@ function choose(items) {
 }
 export async function onRequestGet() {
   const results = await Promise.allSettled(FEEDS.map(async feed => {
-    const response = await fetch(feed.url, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "GiroDaManha/1.0 (RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
+    const response = await fetch(feed.url, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "Observatorio360/1.0 (RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
     if (!response.ok) throw new Error(feed.name + " respondeu " + response.status);
     return parseItems(decodeFeedBytes(await response.arrayBuffer(), response.headers.get("content-type") || ""), feed);
   }));
