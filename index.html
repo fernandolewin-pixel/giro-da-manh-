@@ -1,69 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="GIRO DA MANHÃ — notícias essenciais de política, economia e mundo.">
-  <title>GIRO DA MANHÃ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="GIRO DA MANHÃ início">
-      <span class="brand-mark">G</span>
-      <span>GIRO <b>DA MANHÃ</b></span>
-    </a>
-    <span class="edition-tag"><span class="live-dot"></span> PAINEL DE NOTÍCIAS</span>
-  </header>
-
-  <main class="page">
-    <section class="intro">
-      <p class="eyebrow">INFORMAÇÃO PARA COMEÇAR O DIA</p>
-      <h1>O que importa.<br><span>Sem perder tempo.</span></h1>
-      <p class="intro-copy">Uma seleção criteriosa das notícias mais relevantes de política, economia, negócios e mundo.</p>
-      <div class="action-row">
-        <button id="run-button" class="primary-button" type="button">
-          <span class="button-icon">↻</span> Executar Giro da Manhã
-        </button>
-        <span class="date-label" id="today-label"></span>
-      </div>
-      <p id="status-message" class="status-message" role="status">O painel está pronto. A conexão com as fontes será configurada na próxima etapa.</p>
-    </section>
-
-    <section class="edition-header">
-      <div>
-        <p class="eyebrow">SUA EDIÇÃO</p>
-        <h2>Manchetes do dia</h2>
-      </div>
-      <span class="edition-count">5 A 7 NOTÍCIAS</span>
-    </section>
-
-    <section class="empty-state" id="news-area">
-      <div class="empty-icon">✳</div>
-      <h3>Seu giro começa aqui.</h3>
-      <p>Quando a busca de notícias estiver conectada, as matérias selecionadas aparecerão aqui, com resumo, veículo e link direto para leitura.</p>
-      <div class="topics">
-        <span>POLÍTICA</span><span>ECONOMIA</span><span>MUNDO</span><span>MAIS ASSUNTOS</span>
-      </div>
-    </section>
-
-    <section class="sources-area" id="sources-area">
-      <div class="sources-heading"><div><p class="eyebrow">EXPLORE AS PUBLICAÇÕES</p><h2>Fontes do Giro</h2><p>Veja outras matérias recentes por veículo, além da seleção principal.</p></div></div>
-      <div class="source-controls"><label for="source-select">Escolha um veículo</label>
-        <select id="source-select"><option value="all">Todos os veículos</option><option>Estadão</option><option>O Globo</option><option>Valor Econômico</option><option>Folha de S.Paulo</option><option>CNN Brasil</option><option>BBC News</option><option>Poder360</option><option>Reuters</option><option>G1</option></select></div>
-      <div id="source-news" class="source-news"><p class="source-placeholder">Execute o Giro para carregar as publicações disponíveis de cada veículo.</p></div>
-    </section>
-    <section class="editorial-note">
-      <span class="note-icon">◎</span>
-      <div><b>Critério editorial</b><p>Prioridade para Estadão, O Globo e Valor Econômico em economia e negócios; pluralidade de fontes, checagem e contexto nas demais editorias.</p></div>
-    </section>
-  </main>
-
-  <footer><span>GIRO DA MANHÃ</span><span>Informação, contexto e pluralidade.</span></footer>
-  <script src="app.js"></script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>GIRO DA MANHÃ</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body><header class="topbar"><a class="brand" href="#inicio"><span class="brand-mark">G</span><span>GIRO <b>DA MANHÃ</b></span></a><span class="edition-tag"><span class="live-dot"></span> INFORMAÇÃO • CONTEXTO • CONHECIMENTO</span></header>
+<nav class="main-nav"><a href="#noticias">Notícias</a><a href="#principal">Principal do Dia</a><a href="#pergunte-noticia">Pergunte sobre uma notícia</a><a href="#conhecimento">Central de Conhecimento</a><a href="#fontes">Fontes</a></nav>
+<main class="page" id="inicio"><section class="intro"><p class="eyebrow">INFORMAÇÃO PARA COMEÇAR O DIA</p><h1>O que importa.<br><span>Sem perder tempo.</span></h1><p class="intro-copy">Notícias selecionadas, contexto para entender os acontecimentos e conhecimento para ir além das manchetes.</p><div class="action-row"><button id="run-button" class="primary-button" type="button"><span class="button-icon">↻</span> Executar Giro da Manhã</button><span class="date-label" id="today-label"></span></div><p id="status-message" class="status-message" role="status">O painel está pronto para consultar as fontes.</p></section>
+<section class="edition-header" id="noticias"><div><p class="eyebrow">01 / ACOMPANHE</p><h2>Giro de Notícias</h2><p class="section-description">As notícias mais relevantes, organizadas por assunto.</p></div><span class="edition-count">5 A 7 NOTÍCIAS</span></section><section class="empty-state" id="news-area"><div class="empty-icon">✳</div><h3>Seu giro começa aqui.</h3><p>Execute o Giro para consultar as manchetes recentes e navegar pelas editorias.</p></section>
+<section class="feature-section" id="principal"><div class="feature-heading"><div><p class="eyebrow">02 / DESTAQUE EDITORIAL</p><h2>A Principal do Dia</h2><p>O acontecimento que merece atenção especial, observado por diferentes veículos.</p></div><span class="feature-symbol">✦</span></div><div id="principal-content" class="feature-placeholder"><b>Aguardando a edição de notícias</b><p>Depois de executar o Giro, esta área poderá destacar um assunto com cobertura em mais de um veículo. A seleção considera relevância e repercussão, não apenas quantidade de manchetes.</p></div></section>
+<section class="ai-grid"><article class="ai-panel" id="pergunte-noticia"><div class="ai-panel-top"><span class="ai-icon">↗</span><span class="ai-number">03 / IA • NOTÍCIAS</span></div><h2>Pergunte sobre uma Notícia</h2><p>Entenda uma matéria, investigue o contexto e esclareça termos. Informe o link ou a manchete e o veículo.</p><form id="news-question-form"><label for="news-reference">Link, manchete ou assunto</label><textarea id="news-reference" rows="3" placeholder="Cole o link ou escreva a manchete..."></textarea><label for="news-source">Veículo (se souber)</label><input id="news-source" placeholder="Ex.: Estadão, Folha, Reuters"><label for="news-question">O que você quer entender?</label><input id="news-question" placeholder="Ex.: Quais são as consequências disso?"><button class="secondary-button" type="submit">Preparar pergunta <span>→</span></button></form><p class="integration-note" id="news-ai-status">Interface preparada. A conexão com a IA será ativada na próxima etapa.</p></article>
+<article class="ai-panel" id="conhecimento"><div class="ai-panel-top"><span class="ai-icon">⌘</span><span class="ai-number">04 / IA • APRENDIZADO</span></div><h2>Central de Conhecimento</h2><p>Faça perguntas sobre história, política, economia e sociedade. Aprenda com respostas didáticas e referências.</p><form id="knowledge-form"><label for="knowledge-topic">Assunto</label><select id="knowledge-topic"><option>História</option><option>Política</option><option>Economia</option><option>Sociedade</option><option>Relações internacionais</option><option>Outro assunto</option></select><label for="knowledge-question">Sua pergunta</label><textarea id="knowledge-question" rows="4" placeholder="Ex.: Como surgiu o Plano Real?"></textarea><button class="secondary-button" type="submit">Preparar pergunta <span>→</span></button></form><p class="integration-note" id="knowledge-ai-status">Interface preparada. A conexão com a IA será ativada na próxima etapa.</p></article></section>
+<section class="sources-area" id="fontes"><div class="sources-heading"><div><p class="eyebrow">05 / EXPLORE AS PUBLICAÇÕES</p><h2>Fontes do Giro</h2><p>Consulte outras matérias recentes por veículo, além da seleção principal.</p></div></div><div class="source-controls"><label for="source-select">Escolha um veículo</label><select id="source-select"><option value="all">Todos os veículos</option><option>Estadão</option><option>O Globo</option><option>Valor Econômico</option><option>Folha de S.Paulo</option><option>CNN Brasil</option><option>BBC News</option><option>Poder360</option><option>Reuters</option><option>G1</option></select></div><div id="source-news" class="source-news"><p class="source-placeholder">Execute o Giro para carregar as publicações disponíveis.</p></div></section>
+<section class="editorial-note"><span class="note-icon">◎</span><div><b>Nosso compromisso</b><p>Separar notícia, alegação e análise; mostrar as fontes; oferecer contexto sem substituir o pensamento crítico do leitor.</p></div></section></main><footer><span>GIRO DA MANHÃ</span><span>Informação, contexto e pluralidade.</span></footer><script src="app.js"></script></body></html>
