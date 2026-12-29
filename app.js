@@ -103,11 +103,73 @@ button.addEventListener("click", async () => {
     button.innerHTML = '<span class="button-icon">↻</span> EXECUTAR O GIRO DA MANHÃ';
   }
 });
-function pendingAI(id) {
-  document.getElementById(id).textContent = "A IA ainda não está conectada. Nenhuma pergunta foi enviada. Vamos configurar o serviço de IA e as referências verificáveis na próxima etapa.";
+async function askGiroAI({ mode, question, reference = "", source = "", topic = "", statusId, answerId, submitButton }) {
+  const statusEl = document.getElementById(statusId);
+  const answerEl = document.getElementById(answerId);
+  if (!question.trim()) { statusEl.textContent = "Escreva sua pergunta antes de enviar."; return; }
+  submitButton.disabled = true;
+  const originalButton = submitButton.innerHTML;
+  submitButton.textContent = "CONSULTANDO A IA...";
+  statusEl.textContent = "Preparando a resposta. Isso pode levar alguns segundos.";
+  answerEl.hidden = true;
+  answerEl.replaceChildren();
+  try {
+    const response = await fetch("/api/ia", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode, question, reference, source, topic })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível consultar a IA.");
+    const answer = document.createElement("div");
+    answer.className = "ai-answer-text";
+    answer.textContent = data.answer;
+    answerEl.appendChild(answer);
+    if (data.sources?.length) {
+      const heading = document.createElement("h4");
+      heading.textContent = "Fontes encontradas";
+      answerEl.appendChild(heading);
+      data.sources.forEach(item => {
+        const link = document.createElement("a");
+        link.href = item.link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = item.title + " ↗";
+        answerEl.appendChild(link);
+      });
+    }
+    answerEl.hidden = false;
+    statusEl.textContent = data.warning || "Resposta gerada pela IA. Confira as fontes antes de compartilhar informações.";
+  } catch (error) {
+    statusEl.textContent = error.message;
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = originalButton;
+  }
 }
-document.getElementById("news-question-form").addEventListener("submit", event => { event.preventDefault(); pendingAI("news-ai-status"); });
-document.getElementById("knowledge-form").addEventListener("submit", event => { event.preventDefault(); pendingAI("knowledge-ai-status"); });
+document.getElementById("news-question-form").addEventListener("submit", event => {
+  event.preventDefault();
+  askGiroAI({
+    mode: "news",
+    reference: document.getElementById("news-reference").value,
+    source: document.getElementById("news-source").value,
+    question: document.getElementById("news-question").value,
+    statusId: "news-ai-status",
+    answerId: "news-ai-answer",
+    submitButton: event.currentTarget.querySelector("button[type=submit]")
+  });
+});
+document.getElementById("knowledge-form").addEventListener("submit", event => {
+  event.preventDefault();
+  askGiroAI({
+    mode: "knowledge",
+    topic: document.getElementById("knowledge-topic").value,
+    question: document.getElementById("knowledge-question").value,
+    statusId: "knowledge-ai-status",
+    answerId: "knowledge-ai-answer",
+    submitButton: event.currentTarget.querySelector("button[type=submit]")
+  });
+});
 
 
 const radarForm = document.getElementById("radar-form");
