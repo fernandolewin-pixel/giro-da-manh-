@@ -32,7 +32,9 @@ function parseItems(xml, feed) {
     const dateText = tag(block, "pubDate") || tag(block, "published") || tag(block, "dc:date") || tag(block, "date");
     const date = dateText ? new Date(dateText) : null;
     const description = tag(block, "description") || tag(block, "content:encoded") || tag(block, "summary");
-    return { title, link, publishedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : null, description: description.slice(0, 520), source: feed.name, category: feed.category };
+    if (!title || !link || !date || Number.isNaN(date.getTime())) return null;
+    if (/^(assista ao|assista à|ao vivo:|veja ao vivo|acompanhe ao vivo|g1 em 1 minuto|programação|novela|capítulo de|horóscopo|resultado da loteria)/i.test(title) || /\b(tv suba[eé]|bahia meio dia|jornal hoje|bom dia [a-z ]+)\b/i.test(title)) return null;
+    return { title, link, publishedAt: date.toISOString(), description: description.slice(0, 520), source: feed.name, category: feed.category };
   }).filter(item => item.title && /^https?:\/\//i.test(item.link) && item.publishedAt);
 }
 function key(text) {
