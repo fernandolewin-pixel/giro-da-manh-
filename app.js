@@ -106,7 +106,7 @@ button.addEventListener("click", async () => {
 function cleanAIText(value = "") {
   let text = String(value);
   const finalMarker = text.lastIndexOf("<|channel|>final");
-  if (finalMarker >= 0) text = text.slice(finalMarker + 18);
+  if (finalMarker >= 0) text = text.slice(finalMarker + 16);
   text = text.replace(/<\|[^|]*\|>/g, " ");
   text = text.replace(/\\r\\n|\\n|\\r/g, "\n").replace(/\r\n?/g, "\n");
   text = text.replace(/^\s*Responder\s*[—:-]?\s*/i, "");
