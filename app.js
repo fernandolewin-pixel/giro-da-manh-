@@ -21,7 +21,27 @@ function renderSourceNews() {
   sourceNews.innerHTML = list.slice(0,30).map(item => `<article class="source-item"><div class="news-meta"><span class="category">${escapeHtml(item.category)}</span><span>${escapeHtml(item.source)}</span><span>${formatDate(item.publishedAt)}</span></div><h3>${escapeHtml(item.title)}</h3><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Abrir publicação ↗</a></article>`).join("");
 }
 sourceSelect.addEventListener("change", renderSourceNews);
-function renderNews(items) {
+
+function renderPrincipal(items) {
+  const words = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").split(/[^a-z0-9]+/).filter(w => w.length > 4 && !["sobre","ainda","depois","durante","contra","governo","brasil","nesta","neste","entre","apenas","segundo","apos","antes"].includes(w));
+  let winner = null, scoreBest = 0;
+  for (const item of items) {
+    const terms = new Set(words(item.title));
+    const related = items.filter(other => other.source !== item.source && words(other.title).filter(w => terms.has(w)).length >= 2);
+    const score = new Set(related.map(x => x.source)).size;
+    if (score > scoreBest) { winner = {item,related}; scoreBest = score; }
+  }
+  const target = document.getElementById("principal-content");
+  if (winner && scoreBest > 0) {
+    const links = [winner.item,...winner.related].slice(0,4);
+    target.className = "principal-card";
+    target.innerHTML = '<span class="principal-label">MANCHETES POSSIVELMENTE RELACIONADAS</span><h3>'+escapeHtml(winner.item.title)+'</h3><p>Encontramos publicações semelhantes em '+scoreBest+' outro(s) veículo(s). Compare as coberturas abaixo.</p><div class="principal-links">'+links.map(x => '<a href="'+escapeHtml(x.link)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(x.source)+' ↗</a>').join("")+'</div><small>Associação automática por semelhança de títulos; não é confirmação de que todas as matérias tratam do mesmo acontecimento.</small>';
+  } else {
+    target.className = "feature-placeholder";
+    target.innerHTML = '<b>Ainda não há cobertura cruzada suficiente.</b><p>Quando diferentes veículos publicarem manchetes semelhantes, o assunto poderá aparecer aqui.</p>';
+  }
+}
+\nfunction renderNews(items) {
   const sections = [
     { name: "Política", subtitle: "Governo, Congresso e decisões públicas", keys: ["Política"] },
     { name: "Economia & Negócios", subtitle: "Mercado, empresas, emprego e indicadores", keys: ["Economia"] },
@@ -33,7 +53,7 @@ function renderNews(items) {
     newsArea.innerHTML = '<div class="empty-icon">!</div><h3>Nenhuma manchete encontrada</h3><p>Os feeds não retornaram matérias dentro das últimas 24 horas nesta tentativa. Tente novamente mais tarde.</p>';
     return;
   }
-  newsArea.className = "editorial-sections";
+  newsArea.className = "editorial-sections";\n  renderPrincipal(items);
   newsArea.innerHTML = sections.map(section => {
     const group = items.filter(item => section.keys.includes(item.category));
     if (!group.length) return "";
@@ -60,3 +80,8 @@ button.addEventListener("click", async () => {
     button.innerHTML = '<span class="button-icon">↻</span> Executar Giro da Manhã';
   }
 });
+function pendingAI(id) {
+  document.getElementById(id).textContent = "A IA ainda não está conectada. Nenhuma pergunta foi enviada. Vamos configurar o serviço de IA e as referências verificáveis na próxima etapa.";
+}
+document.getElementById("news-question-form").addEventListener("submit", event => { event.preventDefault(); pendingAI("news-ai-status"); });
+document.getElementById("knowledge-form").addEventListener("submit", event => { event.preventDefault(); pendingAI("knowledge-ai-status"); });
