@@ -102,3 +102,11 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
 .radar-card a:hover{text-decoration:underline}
 .radar-button:disabled,.radar-search-row button:disabled{opacity:.65;cursor:wait}
 @media(max-width:600px){.radar-section{margin:42px 0}.radar-heading h2{font-size:22px}.radar-form{padding:17px}.radar-search-row{flex-direction:column}.radar-search-row .primary-button{width:100%;min-width:0}.radar-card{padding:17px}.radar-card h3{font-size:15px}}
+
+
+.ai-answer{margin-top:16px;padding:16px;border:1px solid #3a506d;border-radius:10px;background:#0c1727}
+.ai-answer[hidden]{display:none}
+.ai-answer-text{white-space:pre-wrap;font-size:13px;line-height:1.75;color:#e0e8f2}
+.ai-answer h4{font:700 12px Manrope;color:var(--accent);margin:18px 0 8px}
+.ai-answer a{display:block;color:var(--blue);font-size:12px;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
+.ai-panel button:disabled{opacity:.65;cursor:wait}
