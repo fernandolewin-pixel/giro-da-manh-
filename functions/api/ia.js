@@ -67,7 +67,7 @@ export async function onRequestPost({ request, env }) {
       result?.result?.response ||
       result?.result?.choices?.[0]?.message?.content ||
       "";
-    if (!answer) throw new Error("A IA não retornou uma resposta.");
+    if (!answer) throw new Error("Resposta sem texto. Estrutura recebida: " + JSON.stringify(result).slice(0, 1200));
     return Response.json({ answer, sources: articles.map(({ title, link, date }) => ({ title, link, date })), warning: searchWarning, model: MODEL }, {
       headers: { "Cache-Control": "no-store" }
     });
