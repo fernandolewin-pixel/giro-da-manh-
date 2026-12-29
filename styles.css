@@ -110,3 +110,13 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
 .ai-answer h4{font:700 12px Manrope;color:var(--accent);margin:18px 0 8px}
 .ai-answer a{display:block;color:var(--blue);font-size:12px;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
 .ai-panel button:disabled{opacity:.65;cursor:wait}
+
+/* Respostas da IA: hierarquia visual, leitura simples e destaques */
+.ai-answer-text{white-space:normal;font-size:14px;line-height:1.8;color:#e0e8f2}
+.ai-answer-text h2{font:800 22px/1.35 Manrope,sans-serif;color:#fff;margin:2px 0 20px;padding-bottom:13px;border-bottom:1px solid #344963}
+.ai-answer-text h3{font:800 16px/1.45 Manrope,sans-serif;color:var(--accent);margin:23px 0 9px}
+.ai-answer-text p{margin:0 0 13px;line-height:1.8}
+.ai-answer-text strong{font-weight:800;color:#fff;background:rgba(244,189,85,.12);padding:0 2px;border-radius:3px}
+.ai-answer-text ul{margin:8px 0 16px;padding-left:22px}
+.ai-answer-text li{margin:7px 0;line-height:1.7;padding-left:3px}
+@media(max-width:600px){.ai-answer-text{font-size:13px}.ai-answer-text h2{font-size:19px}.ai-answer-text h3{font-size:15px}}
