@@ -41,7 +41,8 @@ function renderPrincipal(items) {
     target.innerHTML = '<b>Ainda não há cobertura cruzada suficiente.</b><p>Quando diferentes veículos publicarem manchetes semelhantes, o assunto poderá aparecer aqui.</p>';
   }
 }
-\nfunction renderNews(items) {
+
+function renderNews(items) {
   const sections = [
     { name: "Política", subtitle: "Governo, Congresso e decisões públicas", keys: ["Política"] },
     { name: "Economia & Negócios", subtitle: "Mercado, empresas, emprego e indicadores", keys: ["Economia"] },
@@ -53,7 +54,8 @@ function renderPrincipal(items) {
     newsArea.innerHTML = '<div class="empty-icon">!</div><h3>Nenhuma manchete encontrada</h3><p>Os feeds não retornaram matérias dentro das últimas 24 horas nesta tentativa. Tente novamente mais tarde.</p>';
     return;
   }
-  newsArea.className = "editorial-sections";\n  renderPrincipal(items);
+  newsArea.className = "editorial-sections";
+  renderPrincipal(items);
   newsArea.innerHTML = sections.map(section => {
     const group = items.filter(item => section.keys.includes(item.category));
     if (!group.length) return "";
