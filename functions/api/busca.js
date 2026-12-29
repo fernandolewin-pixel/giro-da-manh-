@@ -19,28 +19,28 @@ const FEEDS = [
   { name: "Reuters", category: "Mundo", url: "https://www.reutersagency.com/feed/?best-topics=world&post_type=best" }
 ];
 function decode(value = "") {
-  return value.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 function tag(block, name) {
   const match = block.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)<\\/" + name + ">", "i"));
   return match ? decode(match[1]) : "";
 }
 function normalize(value) {
-  return String(value || "").toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+  return String(value || "").toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 function parse(xml, feed) {
-  const blocks = xml.match(/<item(?:\\s[^>]*)?>[\\s\\S]*?<\\/item>/gi) || [];
+  const blocks = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) || [];
   return blocks.map(block => {
     const title = tag(block, "title");
     const link = tag(block, "link") || (block.match(/<link[^>]*href=["']([^"']+)/i) || [])[1] || "";
     const dateText = tag(block, "pubDate") || tag(block, "published") || tag(block, "dc:date") || tag(block, "date");
     const date = dateText ? new Date(dateText) : null;
     const description = tag(block, "description") || tag(block, "content:encoded") || tag(block, "summary");
-    if (!title || !/^https?:\\/\\//i.test(link) || !date || Number.isNaN(date.getTime())) return null;
+    if (!title || !/^https?:\/\//i.test(link) || !date || Number.isNaN(date.getTime())) return null;
     if (/^(assista ao|assista à|ao vivo:|veja ao vivo|programação|novela|horóscopo)/i.test(title)) return null;
     return { title, link, publishedAt: date.toISOString(), description: description.slice(0, 650), source: feed.name, category: feed.category };
   }).filter(Boolean);
@@ -60,7 +60,7 @@ export async function onRequestGet({ request }) {
   const query = (url.searchParams.get("q") || "").trim();
   if (query.length < 2) return Response.json({ error: "Digite pelo menos dois caracteres." }, { status: 400 });
   if (query.length > 100) return Response.json({ error: "A pesquisa é muito longa." }, { status: 400 });
-  const terms = normalize(query).split(/\\s+/).filter(Boolean);
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
   const results = await Promise.allSettled(FEEDS.map(async feed => {
     const response = await fetch(feed.url, { signal: AbortSignal.timeout(9000), headers: { "User-Agent": "GiroDaManha/1.0 (RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
     if (!response.ok) throw new Error(feed.name + " respondeu " + response.status);
