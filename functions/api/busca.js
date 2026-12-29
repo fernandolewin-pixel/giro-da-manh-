@@ -79,19 +79,21 @@ export async function onRequestGet({ request }) {
   const all = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
   const tokenize = value => normalize(value).split(/[^a-z0-9]+/).filter(Boolean);
   const matches = all.map(item => {
-    const titleWords = new Set(tokenize(item.title));
-    const bodyWords = new Set(tokenize(item.description));
-    const allInTitle = terms.every(term => titleWords.has(term));
-    const allInArticle = terms.every(term => titleWords.has(term) || bodyWords.has(term));
-    const titleHits = terms.filter(term => titleWords.has(term)).length;
-    const bodyHits = terms.filter(term => bodyWords.has(term)).length;
+    const titleWords = tokenize(item.title);
+    const titleSet = new Set(titleWords);
+    const bodySet = new Set(tokenize(item.description));
+    const allInTitle = terms.every(term => titleSet.has(term));
+    // Para buscas com vários termos, não basta que apareçam espalhados no resumo:
+    // todos os termos principais precisam estar no título da notícia.
+    const allInArticle = terms.length === 1
+      ? titleSet.has(terms[0]) || bodySet.has(terms[0])
+      : allInTitle;
+    const titleHits = terms.filter(term => titleSet.has(term)).length;
+    const bodyHits = terms.filter(term => bodySet.has(term)).length;
     const relevance = (allInTitle ? 100 : 0) + titleHits * 10 + bodyHits;
     return { ...item, relevance, allInTitle, allInArticle };
   }).filter(item => item.allInArticle)
-    .sort((a,b) => {
-      // Primeiro a pertinência temática; depois, a data de publicação.
-      return b.relevance - a.relevance || new Date(b.publishedAt) - new Date(a.publishedAt);
-    });
+    .sort((a,b) => b.relevance - a.relevance || new Date(b.publishedAt) - new Date(a.publishedAt));
   const unique = [];
   const seen = new Set();
   for (const item of matches) {
