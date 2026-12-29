@@ -10,7 +10,13 @@ const FEEDS = [
   { name: "Folha de S.Paulo", category: "Economia", url: "https://feeds.folha.uol.com.br/mercado/rss091.xml" },
   { name: "G1", category: "Sociedade", url: "https://g1.globo.com/rss/g1/" },
   { name: "G1", category: "Tecnologia", url: "https://g1.globo.com/rss/g1/tecnologia/" },
-  { name: "G1", category: "Mundo", url: "https://g1.globo.com/rss/g1/mundo/" }
+  { name: "G1", category: "Mundo", url: "https://g1.globo.com/rss/g1/mundo/" },
+  { name: "CNN Brasil", category: "Política", url: "https://www.cnnbrasil.com.br/politica/feed/" },
+  { name: "CNN Brasil", category: "Economia", url: "https://www.cnnbrasil.com.br/economia/feed/" },
+  { name: "BBC News", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
+  { name: "Poder360", category: "Política", url: "https://www.poder360.com.br/feed/" },
+  { name: "Reuters", category: "Economia", url: "https://www.reutersagency.com/feed/?best-topics=business-finance&post_type=best" },
+  { name: "Reuters", category: "Mundo", url: "https://www.reutersagency.com/feed/?best-topics=world&post_type=best" }
 ];
 
 function decode(value = "") {
@@ -81,6 +87,7 @@ export async function onRequestGet() {
     windowHours: 24,
     totalFound: items.length,
     failedFeeds: failed,
-    items: selected
+    items: selected,
+    sourceItems: items.sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt))
   }, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
 }
