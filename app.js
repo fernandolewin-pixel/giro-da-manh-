@@ -107,12 +107,12 @@ function cleanAIText(value = "") {
   let text = String(value);
   const finalMarker = text.lastIndexOf("<|channel|>final");
   if (finalMarker >= 0) text = text.slice(finalMarker + 18);
-  text = text.replace(/<\\|[^|]*\\|>/g, " ");
-  text = text.replace(/\\\\r\\\\n|\\\\n|\\\\r/g, "\n").replace(/\\r\\n?/g, "\n");
-  text = text.replace(/^\\s*Responder\\s*[—:-]?\\s*/i, "");
-  text = text.replace(/^\\s*`{3}(?:markdown|md|text)?\\s*/i, "").replace(/\\s*`{3}\\s*$/i, "");
+  text = text.replace(/<\|[^|]*\|>/g, " ");
+  text = text.replace(/\\r\\n|\\n|\\r/g, "\n").replace(/\r\n?/g, "\n");
+  text = text.replace(/^\s*Responder\s*[—:-]?\s*/i, "");
+  text = text.replace(/^\s*`{3}(?:markdown|md|text)?\s*/i, "").replace(/\s*`{3}\s*$/i, "");
   text = text.split("\n").map(line => line.trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  text = text.replace(/^#{1,4}\\s*/gm, "").replace(/\\*\\*(.*?)\\*\\*/g, "$1").replace(/(?<!\\*)\\*([^*]+)\\*(?!\\*)/g, "$1");
+  text = text.replace(/^#{1,4}\s*/gm, "").replace(/\*\*(.*?)\*\*/g, "$1").replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "$1");
   return text;
 }
 async function askGiroAI({ mode, question, reference = "", source = "", topic = "", statusId, answerId, submitButton }) {
