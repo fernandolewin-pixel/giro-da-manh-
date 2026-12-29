@@ -19,6 +19,22 @@ const FEEDS = [
   { name: "Reuters", category: "Mundo", url: "https://www.reutersagency.com/feed/?best-topics=world&post_type=best" }
 ];
 
+function decodeFeedBytes(buffer, contentType = "") {
+  const bytes = new Uint8Array(buffer);
+  const declared = (contentType.match(/charset=([^;]+)/i) || [])[1]?.trim().toLowerCase();
+  const xmlHead = new TextDecoder("ascii").decode(bytes.slice(0, 300));
+  const xmlEncoding = (xmlHead.match(/encoding=["']([^"']+)/i) || [])[1]?.toLowerCase();
+  const encoding = declared || xmlEncoding;
+  if (encoding && !["utf-8", "utf8"].includes(encoding)) {
+    try { return new TextDecoder(encoding).decode(bytes); } catch {}
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
 function decode(value = "") {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
@@ -75,9 +91,9 @@ function choose(items) {
 }
 export async function onRequestGet() {
   const results = await Promise.allSettled(FEEDS.map(async feed => {
-    const response = await fetch(feed.url, { headers: { "User-Agent": "GiroDaManha/1.0 (RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
+    const response = await fetch(feed.url, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "GiroDaManha/1.0 (RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
     if (!response.ok) throw new Error(feed.name + " respondeu " + response.status);
-    return parseItems(await response.text(), feed);
+    return parseItems(decodeFeedBytes(await response.arrayBuffer(), response.headers.get("content-type") || ""), feed);
   }));
   const items = results.flatMap(r => r.status === "fulfilled" ? r.value : []);
   const selected = choose(items);
@@ -89,5 +105,5 @@ export async function onRequestGet() {
     failedFeeds: failed,
     items: selected,
     sourceItems: items.sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt))
-  }, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
+  }, { headers: { "Cache-Control": "public, max-age=45, s-maxage=90, stale-while-revalidate=240", "Access-Control-Allow-Origin": "*" } });
 }
