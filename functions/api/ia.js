@@ -63,6 +63,7 @@ export async function onRequestPost({ request, env }) {
     const answer = typeof result === "string" ? result :
       result?.response ||
       result?.output ||
+      result?.choices?.[0]?.text ||
       result?.choices?.[0]?.message?.content ||
       result?.result?.response ||
       result?.result?.choices?.[0]?.message?.content ||
