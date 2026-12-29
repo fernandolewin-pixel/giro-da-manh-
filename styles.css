@@ -145,3 +145,7 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
  .ai-workspace .tool-intro h2{font-size:23px}
  .ai-answer{padding:17px}
 }
+
+
+/* Navegação por páginas independentes */
+.page-view{display:none;min-height:55vh}.page-view.active{display:block}.main-nav{justify-content:center}.main-nav a.active{background:#263952;border-color:#526783;color:var(--accent)}.page-view>.ai-workspace:first-child{margin-top:8px}.page-view>.radar-section{margin-top:8px}.page-view>.sources-area{margin-top:8px;padding-top:0;border-top:0}.page-view>.sources-area .sources-heading{margin-bottom:25px}.page-view>.sources-area .sources-heading h2{font-size:30px}@media(max-width:700px){.main-nav{justify-content:flex-start}.page-view{min-height:60vh}}
