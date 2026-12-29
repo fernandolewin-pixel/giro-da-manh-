@@ -11,18 +11,23 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
 }
 function renderNews(items) {
+  const sections = [
+    { name: "Política", subtitle: "Governo, Congresso e decisões públicas", keys: ["Política"] },
+    { name: "Economia & Negócios", subtitle: "Mercado, empresas, emprego e indicadores", keys: ["Economia"] },
+    { name: "Mundo & Geopolítica", subtitle: "Relações internacionais e conflitos", keys: ["Mundo"] },
+    { name: "Sociedade, Ciência & Tecnologia", subtitle: "Educação, inovação e cotidiano", keys: ["Sociedade", "Tecnologia", "Ciência", "Educação", "Cultura"] }
+  ];
   if (!items.length) {
+    newsArea.className = "empty-state";
     newsArea.innerHTML = '<div class="empty-icon">!</div><h3>Nenhuma manchete encontrada</h3><p>Os feeds não retornaram matérias dentro das últimas 24 horas nesta tentativa. Tente novamente mais tarde.</p>';
     return;
   }
-  newsArea.className = "news-list";
-  newsArea.innerHTML = items.map((item,index) => `
-    <article class="news-card">
-      <div class="news-meta"><span class="category">${escapeHtml(item.category)}</span><span>${escapeHtml(item.source)}</span><span>${formatDate(item.publishedAt)}</span></div>
-      <h3>${escapeHtml(item.title)}</h3>
-      ${item.description ? `<p>${escapeHtml(item.description)}</p>` : '<p>O feed não disponibilizou um resumo desta matéria. Abra o link para consultar a publicação original.</p>'}
-      <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Ler no veículo original ↗</a>
-    </article>`).join("");
+  newsArea.className = "editorial-sections";
+  newsArea.innerHTML = sections.map(section => {
+    const group = items.filter(item => section.keys.includes(item.category));
+    if (!group.length) return "";
+    return `<section class="editorial-section"><header class="section-heading"><div><span class="section-kicker">EDITORIA</span><h3>${section.name}</h3><p>${section.subtitle}</p></div><span class="section-total">${group.length} ${group.length === 1 ? "NOTÍCIA" : "NOTÍCIAS"}</span></header><div class="section-cards">${group.map(item => `<article class="news-card"><div class="news-meta"><span class="category">${escapeHtml(item.category)}</span><span>${escapeHtml(item.source)}</span><span>${formatDate(item.publishedAt)}</span></div><h4>${escapeHtml(item.title)}</h4>${item.description ? `<p>${escapeHtml(item.description)}</p>` : '<p>O feed não disponibilizou um resumo desta matéria. Abra o link para consultar a publicação original.</p>'}<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Ler no veículo original ↗</a></article>`).join("")}</div></section>`;
+  }).join("");
 }
 button.addEventListener("click", async () => {
   button.disabled = true;
