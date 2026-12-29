@@ -61,8 +61,16 @@ export async function onRequestGet({ request }) {
   if (query.length < 2) return Response.json({ error: "Digite pelo menos dois caracteres." }, { status: 400 });
   if (query.length > 100) return Response.json({ error: "A pesquisa é muito longa." }, { status: 400 });
   const terms = normalize(query).split(/\s+/).filter(Boolean);
-  const results = await Promise.allSettled(FEEDS.map(async feed => {
-    const response = await fetch(feed.url, { signal: AbortSignal.timeout(9000), headers: { "User-Agent": "GiroDaManha/1.0 (RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
+  // Além dos feeds editoriais fixos, pesquisa o assunto em agregadores amplos.
+  // Isso permite encontrar esporte, cultura, ciência, tecnologia, cidades e temas inesperados.
+  const dynamicFeeds = [
+    { name: "Google Notícias", category: "Busca geral", url: "https://news.google.com/rss/search?q=" + encodeURIComponent(query) + "&hl=pt-BR&gl=BR&ceid=BR:pt-419" },
+    { name: "Google News (internacional)", category: "Internacional", url: "https://news.google.com/rss/search?q=" + encodeURIComponent(query) + "&hl=en-US&gl=US&ceid=US:en" },
+    { name: "Bing Notícias", category: "Busca geral", url: "https://www.bing.com/news/search?q=" + encodeURIComponent(query) + "&format=rss&setlang=pt-br" }
+  ];
+  const searchFeeds = [...FEEDS, ...dynamicFeeds];
+  const results = await Promise.allSettled(searchFeeds.map(async feed => {
+    const response = await fetch(feed.url, { signal: AbortSignal.timeout(11000), headers: { "User-Agent": "Mozilla/5.0 (compatible; GiroDaManha/1.0; RSS reader)", "Accept": "application/rss+xml, application/xml, text/xml" } });
     if (!response.ok) throw new Error(feed.name + " respondeu " + response.status);
     return parse(decodeBytes(await response.arrayBuffer(), response.headers.get("content-type") || ""), feed);
   }));
@@ -73,7 +81,14 @@ export async function onRequestGet({ request }) {
     const bodyHits = terms.filter(term => body.includes(term)).length;
     return { ...item, relevance: titleHits * 3 + bodyHits };
   }).filter(item => item.relevance > 0)
-    .sort((a,b) => b.relevance - a.relevance || new Date(b.publishedAt) - new Date(a.publishedAt));
+    .sort((a,b) => {
+      // Recência é o critério principal; correspondência no título desempata.
+      const ageA = Date.now() - new Date(a.publishedAt).getTime();
+      const ageB = Date.now() - new Date(b.publishedAt).getTime();
+      const freshA = ageA <= 7 * 86400000 ? 1 : 0;
+      const freshB = ageB <= 7 * 86400000 ? 1 : 0;
+      return freshB - freshA || new Date(b.publishedAt) - new Date(a.publishedAt) || b.relevance - a.relevance;
+    });
   const unique = [];
   const seen = new Set();
   for (const item of matches) {
@@ -83,6 +98,6 @@ export async function onRequestGet({ request }) {
   return Response.json({
     query, generatedAt: new Date().toISOString(), totalFound: unique.length,
     failedFeeds: results.filter(result => result.status === "rejected").length,
-    items: unique.slice(0, 100)
+    items: unique.slice(0, 150)
   }, { headers: { "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=300", "Access-Control-Allow-Origin": "*" } });
 }
