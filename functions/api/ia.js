@@ -60,7 +60,13 @@ export async function onRequestPost({ request, env }) {
       "\n\nPERGUNTA DO USUÁRIO:\n" + question +
       "\n\nResponda com título curto, explicação bem estruturada e conclusão. Seja completo sem ser prolixo.";
     const result = await env.AI.run(MODEL, { prompt, max_tokens: 900, temperature: 0.3 });
-    const answer = typeof result === "string" ? result : result?.response || result?.output || "";
+    const answer = typeof result === "string" ? result :
+      result?.response ||
+      result?.output ||
+      result?.choices?.[0]?.message?.content ||
+      result?.result?.response ||
+      result?.result?.choices?.[0]?.message?.content ||
+      "";
     if (!answer) throw new Error("A IA não retornou uma resposta.");
     return Response.json({ answer, sources: articles.map(({ title, link, date }) => ({ title, link, date })), warning: searchWarning, model: MODEL }, {
       headers: { "Cache-Control": "no-store" }
