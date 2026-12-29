@@ -15,10 +15,31 @@ function formatDate(value) {
 }
 function renderSourceNews() {
   const selectedSource = sourceSelect.value;
-  const list = selectedSource === "all" ? latestSourceItems : latestSourceItems.filter(item => item.source === selectedSource);
-  if (!latestSourceItems.length) { sourceNews.innerHTML = '<p class="source-placeholder">Execute o Giro para carregar as publicações disponíveis de cada veículo.</p>'; return; }
-  if (!list.length) { sourceNews.innerHTML = '<p class="source-placeholder">Nenhuma publicação recente disponível para este veículo nesta busca.</p>'; return; }
-  sourceNews.innerHTML = list.slice(0,30).map(item => `<article class="source-item"><div class="news-meta"><span class="category">${escapeHtml(item.category)}</span><span>${escapeHtml(item.source)}</span><span>${formatDate(item.publishedAt)}</span></div><h3>${escapeHtml(item.title)}</h3><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Abrir publicação ↗</a></article>`).join("");
+  const list = (selectedSource === "all" ? latestSourceItems : latestSourceItems.filter(item => item.source === selectedSource))
+    .slice().sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+  if (!latestSourceItems.length) {
+    sourceNews.innerHTML = '<p class="source-placeholder">Execute o Giro para carregar as publicações disponíveis de cada veículo.</p>';
+    return;
+  }
+  if (!list.length) {
+    sourceNews.innerHTML = '<p class="source-placeholder">Nenhuma publicação recente disponível para este veículo nesta busca.</p>';
+    return;
+  }
+  const order = ["Política","Economia","Mundo","Esportes","Cotidiano","Sociedade","Tecnologia","Ciência","Cultura","Educação","Outros"];
+  const groups = new Map();
+  list.forEach(item => {
+    const category = item.category || "Outros";
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(item);
+  });
+  const categories = [...groups.keys()].sort((a,b) => {
+    const ai = order.indexOf(a), bi = order.indexOf(b);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b,"pt-BR");
+  });
+  sourceNews.innerHTML = categories.map(category => {
+    const items = groups.get(category);
+    return '<section class="source-category"><header class="section-heading"><div><span class="section-kicker">EDITORIA</span><h3>' + escapeHtml(category) + '</h3></div><span class="section-total">' + items.length + (items.length === 1 ? ' NOTÍCIA' : ' NOTÍCIAS') + '</span></header><div class="source-category-list">' + items.map(item => '<article class="source-item"><div class="news-meta"><span class="category">' + escapeHtml(category) + '</span><span>' + escapeHtml(item.source) + '</span><span>' + formatDate(item.publishedAt) + '</span></div><h3>' + escapeHtml(item.title) + '</h3>' + (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : '') + '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer">Abrir publicação ↗</a></article>').join("") + '</div></section>';
+  }).join("");
 }
 sourceSelect.addEventListener("change", renderSourceNews);
 
