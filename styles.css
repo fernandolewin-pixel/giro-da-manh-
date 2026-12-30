@@ -200,3 +200,27 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
 .howto-tip{font-size:12px;line-height:1.6;color:#d5dfeb;margin:17px 0 22px;padding:15px;background:rgba(17,28,45,.7);border-radius:9px}
 .back-home-bottom{margin:0}
 @media(max-width:600px){.howto-page{margin-top:0}.back-home-button{width:100%;margin-bottom:26px}.howto-card{padding:16px}.howto-card h2{font-size:16px}.howto-page>h1{font-size:30px}.howto-link{font-size:11px}}
+
+
+/* Página Quem Somos e acesso a partir da tela inicial */
+.about-link-section{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:55px 0 28px;padding:23px 25px;border:1px solid #344963;border-radius:13px;background:linear-gradient(145deg,rgba(22,36,56,.88),rgba(15,25,41,.85))}
+.about-link-section h2{font:800 20px/1.3 Manrope,sans-serif;margin:7px 0}
+.about-link-section p{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+.about-link{display:inline-flex;align-items:center;gap:14px;flex-shrink:0;padding:13px 16px;border:1px solid rgba(244,189,85,.55);border-radius:8px;color:var(--accent);font:800 11px "DM Sans";letter-spacing:.5px;text-decoration:none}
+.about-link:hover{background:rgba(244,189,85,.1);border-color:var(--accent)}
+.about-link span{font-size:17px}
+.about-page{max-width:780px;margin:8px auto 35px}
+.about-page>.eyebrow{margin-bottom:9px}
+.about-page>h1{font:800 clamp(31px,5vw,44px)/1.2 Manrope,sans-serif;margin:0 0 15px}
+.about-lead{font-size:16px;line-height:1.8;color:#d5dfeb;margin:0 0 24px}
+.about-lead a,.about-card a{color:var(--accent);font-weight:800;text-decoration:none}
+.about-lead a:hover,.about-card a:hover{text-decoration:underline}
+.about-card{padding:22px 24px;margin:13px 0;background:linear-gradient(145deg,rgba(22,36,56,.9),rgba(15,25,41,.85));border:1px solid var(--line);border-radius:12px}
+.about-card>span{font-size:9px;letter-spacing:1.4px;color:var(--accent);font-weight:800}
+.about-card h2{font:800 20px/1.35 Manrope,sans-serif;margin:9px 0 12px}
+.about-card p,.about-card li{font-size:13px;line-height:1.75;color:#bfcbd9}
+.about-card p{margin:8px 0}
+.about-card ul{padding-left:20px;margin:8px 0 0}
+.about-card li{padding-left:4px;margin:7px 0}
+.about-instagram{display:inline-block;margin-top:13px;font-size:11px;letter-spacing:.3px}
+@media(max-width:600px){.about-link-section{align-items:flex-start;flex-direction:column;margin:42px 0 24px;padding:18px}.about-link-section h2{font-size:18px}.about-link{width:100%;justify-content:center}.about-page{margin-top:0}.about-card{padding:18px}.about-lead{font-size:14px}}
