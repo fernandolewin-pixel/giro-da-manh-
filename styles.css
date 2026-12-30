@@ -177,3 +177,26 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
 .start-step p strong{color:var(--accent)}
 .start-guide-tip{font-size:11px;line-height:1.5;color:#d5dfeb;margin:14px 0 0}
 @media(max-width:600px){.start-guide{padding:18px;margin:25px 0 28px}.start-guide h2{font-size:21px}.start-steps{grid-template-columns:1fr;gap:9px}.start-step{padding:14px}.start-step h3{font-size:14px}}
+
+/* Link discreto na home e página separada de instruções */
+.howto-link-wrap{margin:14px 0 0}
+.howto-link{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;color:#f4bd55;text-decoration:none;font-size:12px;font-weight:800;border-bottom:1px solid rgba(244,189,85,.45);padding:7px 0}
+.howto-link span{color:#c1cee0;font-weight:600}
+.howto-link:hover{color:#fff}
+.howto-page{max-width:760px;margin:8px auto 30px}
+.back-home-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:11px 15px;border:1px solid #536985;border-radius:8px;color:#f4bd55;text-decoration:none;font:800 11px "DM Sans";letter-spacing:.4px;margin-bottom:34px}
+.back-home-button:hover{background:#1b2b41;border-color:#f4bd55}
+.howto-page>.eyebrow{margin-bottom:10px}
+.howto-page>h1{font:800 clamp(29px,5vw,43px)/1.2 Manrope,sans-serif;letter-spacing:-1px;margin:0}
+.howto-page>h1 span{color:var(--blue)}
+.howto-intro{color:#b5c2d3;font-size:14px;line-height:1.7;margin:13px 0 23px}
+.howto-list{display:grid;gap:12px}
+.howto-card{padding:19px 21px;background:linear-gradient(145deg,rgba(22,36,56,.9),rgba(15,25,41,.85));border:1px solid var(--line);border-radius:11px}
+.howto-card-main{border-color:rgba(244,189,85,.6);background:rgba(244,189,85,.07)}
+.howto-card>span{font-size:9px;letter-spacing:1.3px;color:var(--accent);font-weight:800}
+.howto-card h2{font:700 18px Manrope,sans-serif;margin:8px 0}
+.howto-card p{font-size:13px;line-height:1.7;color:#b5c2d3;margin:0}
+.howto-card p strong{color:var(--accent)}
+.howto-tip{font-size:12px;line-height:1.6;color:#d5dfeb;margin:17px 0 22px;padding:15px;background:rgba(17,28,45,.7);border-radius:9px}
+.back-home-bottom{margin:0}
+@media(max-width:600px){.howto-page{margin-top:0}.back-home-button{width:100%;margin-bottom:26px}.howto-card{padding:16px}.howto-card h2{font-size:16px}.howto-page>h1{font-size:30px}.howto-link{font-size:11px}}
