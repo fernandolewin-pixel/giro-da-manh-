@@ -162,3 +162,18 @@ button,select,a{ -webkit-tap-highlight-color:transparent; }
 .home-source-actions span{margin-left:auto;font-size:11px;color:var(--muted)}
 #view-radar .radar-section{margin-top:8px}
 @media(max-width:650px){.home-source-options{grid-template-columns:repeat(2,minmax(0,1fr))}.home-source-picker{padding:17px}.home-source-actions span{width:100%;margin-left:0}}
+
+/* Guia rápido para novos visitantes */
+.start-guide{margin:30px 0 34px;padding:23px;background:linear-gradient(145deg,rgba(22,36,56,.92),rgba(15,25,41,.9));border:1px solid #34465f;border-radius:14px}
+.start-guide>.eyebrow{margin-bottom:9px}
+.start-guide h2{font:700 23px Manrope,sans-serif;margin:0 0 8px}
+.start-guide-lead{font-size:13px;line-height:1.6;color:#b5c2d3;margin:0 0 17px}
+.start-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.start-step{padding:16px;border:1px solid var(--line);border-radius:10px;background:rgba(9,17,29,.55)}
+.start-step-main{border-color:rgba(244,189,85,.55);background:rgba(244,189,85,.07)}
+.start-number{font-size:9px;letter-spacing:1.3px;font-weight:800;color:var(--accent)}
+.start-step h3{font:700 15px/1.35 Manrope,sans-serif;margin:8px 0}
+.start-step p{font-size:12px;line-height:1.6;color:#b5c2d3;margin:0}
+.start-step p strong{color:var(--accent)}
+.start-guide-tip{font-size:11px;line-height:1.5;color:#d5dfeb;margin:14px 0 0}
+@media(max-width:600px){.start-guide{padding:18px;margin:25px 0 28px}.start-guide h2{font-size:21px}.start-steps{grid-template-columns:1fr;gap:9px}.start-step{padding:14px}.start-step h3{font-size:14px}}
