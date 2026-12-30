@@ -244,7 +244,7 @@ radarForm.addEventListener("submit", async event => {
 
 
 // Alternância entre áreas independentes do portal
-const viewLinks = document.querySelectorAll(".main-nav [data-view]");
+const viewLinks = document.querySelectorAll("[data-view]");
 const pageViews = document.querySelectorAll(".page-view");
 function activateView(name, updateHash = true) {
   pageViews.forEach(view => view.classList.toggle("active", view.id === "view-" + name));
@@ -254,4 +254,4 @@ function activateView(name, updateHash = true) {
 }
 viewLinks.forEach(link => link.addEventListener("click", event => { event.preventDefault(); activateView(link.dataset.view); }));
 const initialView = location.hash.replace("#", "");
-activateView(["radar","pergunte-noticia","conhecimento","fontes"].includes(initialView) ? initialView : "inicio", false);
+activateView(["radar","pergunte-noticia","conhecimento","fontes","como-usar"].includes(initialView) ? initialView : "inicio", false);
