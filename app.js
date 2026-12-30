@@ -254,4 +254,4 @@ function activateView(name, updateHash = true) {
 }
 viewLinks.forEach(link => link.addEventListener("click", event => { event.preventDefault(); activateView(link.dataset.view); }));
 const initialView = location.hash.replace("#", "");
-activateView(["radar","pergunte-noticia","conhecimento","fontes","como-usar"].includes(initialView) ? initialView : "inicio", false);
+activateView(["radar","pergunte-noticia","conhecimento","fontes","como-usar","quem-somos"].includes(initialView) ? initialView : "inicio", false);
