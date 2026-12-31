@@ -62,10 +62,10 @@ function renderNews(items) {
 }
 button.addEventListener("click", async () => {
   const allowedSources = selectedSources();
-  if (!allowedSources.length) { status.textContent = "Selecione pelo menos uma fonte antes de executar o Giro."; return; }
+  if (!allowedSources.length) { status.textContent = "Marque pelo menos uma fonte ou abra “Personalizar fontes”."; return; }
   button.disabled = true;
-  button.innerHTML = '<span class="button-icon">↻</span> Buscando notícias...';
-  status.textContent = "Consultando os feeds jornalísticos e filtrando as últimas 24 horas.";
+  button.innerHTML = '<span class="button-icon">↻</span> Carregando notícias...';
+  status.textContent = "Buscando as notícias mais recentes...";
   try {
     const response = await fetch("/api/giro");
     if (!response.ok) throw new Error("Não foi possível consultar os feeds.");
@@ -74,12 +74,12 @@ button.addEventListener("click", async () => {
     const filteredItems = (data.items || []).filter(item => allowed.includes(item.source));
     renderNews(filteredItems);
     const time = new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(data.generatedAt));
-    status.textContent = (filteredItems.length || 0) + " notícias selecionadas de " + allowed.length + " fonte(s) às " + time + ". " + (data.failedFeeds ? data.failedFeeds + " feed(s) não responderam." : "Todos os feeds consultados responderam.");
+    status.textContent = (filteredItems.length || 0) + " notícias encontradas em " + allowed.length + " fonte(s) às " + time + ". " + (data.failedFeeds ? data.failedFeeds + " feed(s) não responderam." : "Todos os feeds consultados responderam.");
   } catch (error) {
     status.textContent = "Não foi possível buscar as notícias agora. " + error.message + " Tente novamente.";
   } finally {
     button.disabled = false;
-    button.innerHTML = '<span class="button-icon">↻</span> GERAR EDIÇÃO DE NOTÍCIAS';
+    button.innerHTML = '<span class="button-icon">↻</span> VER NOTÍCIAS';
   }
 });
 function cleanAIText(value = "") {
